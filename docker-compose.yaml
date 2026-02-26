@@ -1,0 +1,47 @@
+version: "3.7"
+
+services:
+
+  web-server:
+    image: matvejx/crudback
+    ports:
+      - "8080:80"
+    networks:
+      - crud_network
+    deploy:
+      replicas: 3
+
+  db:
+    image: matvejx/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 'secret'
+      MYSQL_DATABASE: 'lena'
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - crud_network
+    deploy:
+      replicas: 3
+      placement:
+        constraints:
+          - node.role == manager
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:5.0.1
+    environment:
+      PMA_HOST: 'app_db'
+      PMA_USER: 'root'
+      PMA_PASSWORD: 'secret'
+    ports:
+      - "5000:80"
+    networks:
+      - crud_network
+    deploy:
+      replicas: 3
+
+volumes:
+  mysql-data:
+
+networks:
+  crud_network:
+    driver: overlay
